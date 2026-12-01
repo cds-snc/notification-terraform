@@ -1517,6 +1517,6 @@ resource "aws_cloudwatch_metric_alarm" "admin-contact-rate-limit-warning" {
   dimensions = {
     Region = var.region
     Rule   = "AdminContactRateLimit"
-    WebACL = aws_wafv2_web_acl.notification-canada-ca.name
+    WebACL = aws_wafv2_web_acl.notification-canada-ca.visibility_config[0].metric_name
   }
 }
