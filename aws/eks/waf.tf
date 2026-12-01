@@ -18,6 +18,7 @@
 #  10 |   ~24 | MutatingApiRateLimit                        | BLOCK (rate, IP)
 #  11 |   ~24 | MutatingApiRateLimit_JA4                    | BLOCK (rate, JA4)
 #  12 |   ~25 | PreventHostInjectionsShadow                 | BLOCK (strict hostname allowlist)
+#  13 |   ~10 | AdminContactRateLimit                       | BLOCK (rate, IP; contact POSTs)
 #  14 |    25 | AWSManagedRulesAmazonIpReputationList        | BLOCK (managed)
 #  15 |   ~26 | rate_limit_all_except_api                   | BLOCK (rate, IP)
 #  16 |   ~26 | ApiRateLimit                                | BLOCK (rate, IP)
@@ -220,6 +221,112 @@ resource "aws_wafv2_web_acl" "notification-canada-ca" {
       cloudwatch_metrics_enabled = true
       metric_name                = "PreventHostInjectionsShadow"
       sampled_requests_enabled   = true
+    }
+  }
+
+  # ~10 WCU
+  rule {
+    name     = "AdminContactRateLimit"
+    priority = 13
+
+    action {
+      block {
+        custom_response {
+          response_code = 429
+          response_header {
+            name  = "waf-block"
+            value = "RateLimitRestriction"
+          }
+        }
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "AdminContactRateLimit"
+      sampled_requests_enabled   = true
+    }
+
+    statement {
+      rate_based_statement {
+        limit                 = 10
+        evaluation_window_sec = 300
+        aggregate_key_type    = "IP"
+
+        scope_down_statement {
+          and_statement {
+            statement {
+              byte_match_statement {
+                field_to_match {
+                  method {}
+                }
+                positional_constraint = "EXACTLY"
+                search_string         = "POST"
+                text_transformation {
+                  priority = 0
+                  type     = "NONE"
+                }
+              }
+            }
+
+            statement {
+              or_statement {
+                statement {
+                  byte_match_statement {
+                    field_to_match {
+                      uri_path {}
+                    }
+                    positional_constraint = "EXACTLY"
+                    search_string         = "/en/contact/message"
+                    text_transformation {
+                      priority = 0
+                      type     = "LOWERCASE"
+                    }
+                  }
+                }
+
+                statement {
+                  byte_match_statement {
+                    field_to_match {
+                      uri_path {}
+                    }
+                    positional_constraint = "EXACTLY"
+                    search_string         = "/fr/contact/message"
+                    text_transformation {
+                      priority = 0
+                      type     = "LOWERCASE"
+                    }
+                  }
+                }
+              }
+            }
+
+            statement {
+              not_statement {
+                statement {
+                  byte_match_statement {
+                    field_to_match {
+                      single_header {
+                        name = "host"
+                      }
+                    }
+                    positional_constraint = "STARTS_WITH"
+                    search_string         = "api"
+                    text_transformation {
+                      priority = 1
+                      type     = "COMPRESS_WHITE_SPACE"
+                    }
+                    text_transformation {
+                      priority = 2
+                      type     = "LOWERCASE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 
