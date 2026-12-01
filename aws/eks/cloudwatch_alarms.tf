@@ -1498,3 +1498,25 @@ resource "aws_cloudwatch_metric_alarm" "international-sms-sent-anomaly" {
     }
   }
 }
+
+resource "aws_cloudwatch_metric_alarm" "admin-contact-rate-limit-warning" {
+  provider            = aws.core_services
+  count               = var.cloudwatch_enabled ? 1 : 0
+  alarm_name          = "admin-contact-rate-limit-warning"
+  alarm_description   = "At least one admin contact submission was blocked by the WAF rate limit in one minute"
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  evaluation_periods  = 1
+  metric_name         = "BlockedRequests"
+  namespace           = "AWS/WAFV2"
+  period              = 60
+  statistic           = "Sum"
+  threshold           = 1
+  alarm_actions       = [var.sns_alert_warning_arn]
+  treat_missing_data  = "notBreaching"
+
+  dimensions = {
+    Region = var.region
+    Rule   = "AdminContactRateLimit"
+    WebACL = aws_wafv2_web_acl.notification-canada-ca.name
+  }
+}
