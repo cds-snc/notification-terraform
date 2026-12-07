@@ -44,17 +44,48 @@ resource "aws_ecs_task_definition" "blazer" {
     name = "tmp"
   }
 
+  # ECS Exec workaround: these agent paths must remain writable on a read-only root.
+  # AWS does not officially support ECS Exec with readonlyRootFilesystem.
+  volume {
+    name = "managed-agents"
+  }
+
+  volume {
+    name = "ssm-state"
+  }
+
+  volume {
+    name = "ssm-logs"
+  }
+
   container_definitions = jsonencode([
     {
       "name" : "blazer",
       "cpu" : 0,
       "essential" : true,
       "readonlyRootFilesystem" : true,
-      "mountPoints" : [{
-        "sourceVolume" : "tmp",
-        "containerPath" : "/tmp",
-        "readOnly" : false
-      }],
+      "mountPoints" : [
+        {
+          "sourceVolume" : "tmp",
+          "containerPath" : "/tmp",
+          "readOnly" : false
+        },
+        {
+          "sourceVolume" : "managed-agents",
+          "containerPath" : "/managed-agents",
+          "readOnly" : false
+        },
+        {
+          "sourceVolume" : "ssm-state",
+          "containerPath" : "/var/lib/amazon/ssm",
+          "readOnly" : false
+        },
+        {
+          "sourceVolume" : "ssm-logs",
+          "containerPath" : "/var/log/amazon/ssm",
+          "readOnly" : false
+        }
+      ],
       "image" : "${module.blazer_image.image_uri}",
       "logConfiguration" : {
         "logDriver" : "awslogs",
