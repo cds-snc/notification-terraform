@@ -76,6 +76,11 @@ resource "aws_ecs_task_definition" "perf_test_task" {
   requires_compatibilities = ["FARGATE"]
   execution_role_arn       = aws_iam_role.container_execution_role.arn
   task_role_arn            = aws_iam_role.perf_test_ecs_task.arn
+
+  volume {
+    name = "tmp"
+  }
+
   container_definitions = var.env == "staging" ? jsonencode([
     for container in jsondecode(data.template_file.perf_test_container_definition.rendered) : merge(container, {
       image = one([
@@ -123,6 +128,11 @@ resource "aws_ecs_task_definition" "perf_test_failure_scenarios_task" {
   requires_compatibilities = ["FARGATE"]
   execution_role_arn       = aws_iam_role.container_execution_role.arn
   task_role_arn            = aws_iam_role.perf_test_ecs_task.arn
+
+  volume {
+    name = "tmp"
+  }
+
   container_definitions = var.env == "staging" ? jsonencode([
     for container in jsondecode(data.template_file.perf_test_failure_scenarios_container_definition[0].rendered) : merge(container, {
       image = one([

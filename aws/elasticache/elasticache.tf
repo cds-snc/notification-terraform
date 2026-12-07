@@ -28,6 +28,8 @@ resource "aws_elasticache_replication_group" "notification-cluster-cache-multiaz
   parameter_group_name        = var.elasticache_use_valkey ? "default.valkey8" : "default.redis6.x"
   port                        = 6379
   maintenance_window          = "thu:04:00-thu:05:00"
+  snapshot_retention_limit    = 1
+  snapshot_window             = "02:00-03:00"
   multi_az_enabled            = true
 
   security_group_ids = local.cluster_security_group_ids
@@ -75,6 +77,8 @@ resource "aws_elasticache_replication_group" "elasticache_queue_cache" {
   parameter_group_name        = "default.valkey8"
   port                        = 6379
   maintenance_window          = "thu:04:00-thu:05:00"
+  snapshot_retention_limit    = 1
+  snapshot_window             = "02:00-03:00"
   multi_az_enabled            = true
 
   security_group_ids = local.cluster_security_group_ids
