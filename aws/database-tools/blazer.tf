@@ -40,11 +40,21 @@ resource "aws_ecs_task_definition" "blazer" {
   execution_role_arn = aws_iam_role.blazer_execution_role.arn
   task_role_arn      = aws_iam_role.blazer_ecs_task.arn
 
+  volume {
+    name = "tmp"
+  }
+
   container_definitions = jsonencode([
     {
       "name" : "blazer",
       "cpu" : 0,
       "essential" : true,
+      "readonlyRootFilesystem" : true,
+      "mountPoints" : [{
+        "sourceVolume" : "tmp",
+        "containerPath" : "/tmp",
+        "readOnly" : false
+      }],
       "image" : "${module.blazer_image.image_uri}",
       "logConfiguration" : {
         "logDriver" : "awslogs",
