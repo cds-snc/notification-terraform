@@ -39,7 +39,7 @@ resource "aws_alb_listener" "notification-canada-ca" {
   certificate_arn   = aws_acm_certificate.notification-canada-ca.arn
   # See https://docs.aws.amazon.com/elasticloadbalancing/latest/network/create-tls-listener.html#describe-ssl-policies
   # And https://cyber.gc.ca/en/guidance/guidance-securely-configuring-network-protocols-itsp40062
-  ssl_policy = var.env == "production" ? "ELBSecurityPolicy-FS-1-2-Res-2019-08" : "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
+  ssl_policy = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
 
   default_action {
     type             = "forward"
