@@ -590,14 +590,14 @@ data "aws_iam_policy_document" "notification_system_status_frontend_prod_upload_
 
   statement {
     effect    = "Allow"
-    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+    actions   = ["s3:GetObject", "s3:PutObject"]
     resources = ["arn:aws:s3:::notification-canada-ca-production-system-status/*"]
   }
 
   statement {
     effect    = "Allow"
     actions   = ["cloudfront:CreateInvalidation"]
-    resources = ["*"]
+    resources = ["arn:aws:cloudfront::${var.production_account_id}:distribution/${var.system_status_static_site_cloudfront_distribution}"]
   }
 }
 
