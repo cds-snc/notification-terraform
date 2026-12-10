@@ -7,7 +7,7 @@ resource "github_repository_environment" "notification_system_status_frontend_pr
   prevent_self_review = true
 
   reviewers {
-    teams = [3618725] # Platform/SRE Team
+    teams = [3618738] # CanNotify
   }
 
   deployment_branch_policy {
