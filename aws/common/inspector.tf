@@ -34,3 +34,28 @@ resource "aws_inspector2_enabler" "us_west_2" {
     delete = "20m"
   }
 }
+
+# EKS node AMIs are built and patched by AWS/our AMI pipeline; findings cannot be remediated in place.
+resource "aws_inspector2_filter" "suppress_eks_node_findings" {
+  name        = "suppress-eks-node-ami-findings"
+  description = "Suppress package vulnerability findings on EKS worker nodes; remediation is only possible via a new upstream AMI."
+  action      = "SUPPRESS"
+
+  filter_criteria {
+    resource_type {
+      comparison = "EQUALS"
+      value      = "AWS_EC2_INSTANCE"
+    }
+    finding_type {
+      comparison = "EQUALS"
+      value      = "PACKAGE_VULNERABILITY"
+    }
+    resource_tags {
+      comparison = "EQUALS"
+      key        = "aws:eks:cluster-name"
+      value      = var.eks_cluster_name
+    }
+  }
+
+  depends_on = [aws_inspector2_enabler.ca_central_1]
+}
