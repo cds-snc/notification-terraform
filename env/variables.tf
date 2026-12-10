@@ -885,9 +885,8 @@ variable "cypress_auth_client_secret" {
 }
 
 variable "smoke_service_id" {
-  type      = string
-  default   = "327003f5-c064-4850-bb13-2bdb7e7b5c9d"
-  sensitive = true
+  type    = string
+  default = "327003f5-c064-4850-bb13-2bdb7e7b5c9d"
 }
 
 variable "smoke_api_key" {
