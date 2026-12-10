@@ -16,6 +16,14 @@
       }
     ],
     "volumesFrom": [],
+    "readonlyRootFilesystem": true,
+    "mountPoints": [
+      {
+        "sourceVolume": "tmp",
+        "containerPath": "/tmp",
+        "readOnly": false
+      }
+    ],
     "essential": true,
     "name": "performance-tests-container",
     "image": "${ECR_REPOSITORY_URL}",

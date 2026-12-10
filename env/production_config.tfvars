@@ -5,14 +5,6 @@ region               = "ca-central-1"
 region_pinpoint_us   = "us-west-2"
 billing_tag_value    = "notification-canada-ca-production"
 billing_tag_key      = "CostCenter"
-security_txt_content = <<-EOT
-Contact: mailto:ZZTBSCYBERS@tbs-sct.gc.ca
-Contact: https://hackerone.com/tbs-sct/
-Policy: https://hackerone.com/tbs-sct/policy
-Canonical: https://notification.canada.ca/.well-known/security.txt
-Preferred-Languages: en, fr
-Expires: 2026-03-29T12:00:00.000Z
-EOT
 
 ## EKS
 primary_worker_desired_size     = 10
@@ -29,8 +21,8 @@ eks_addon_coredns_version       = "v1.14.6-eksbuild.4"
 eks_addon_kube_proxy_version    = "v1.37.0-eksbuild.4"
 eks_addon_vpc_cni_version       = "v1.23.2-eksbuild.1"
 eks_addon_ebs_driver_version    = "v1.66.0-eksbuild.1"
-eks_node_ami_version            = "1.37.1-20261023"
-eks_karpenter_ami_id            = "ami-0404d167e0eefd019"
+eks_node_ami_version            = "1.37.1-20261119"
+eks_karpenter_ami_id            = "ami-0e70c9acf63936576"
 non_api_waf_rate_limit          = 750
 api_waf_rate_limit              = 30000
 sign_in_waf_rate_limit          = 100
