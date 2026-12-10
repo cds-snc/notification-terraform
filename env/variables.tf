@@ -885,7 +885,8 @@ variable "cypress_auth_client_secret" {
 }
 
 variable "smoke_service_id" {
-  type    = string
+  type      = string
+  default   = null
   sensitive = true
 }
 
