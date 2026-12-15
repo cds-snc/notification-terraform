@@ -1,0 +1,46 @@
+name: Test manifests app permission
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    branches: [main]
+    paths:
+      - .github/workflows/test-manifests-app-permission.yml
+
+permissions: {}
+
+env:
+  NODE_OPTIONS: --use-openssl-ca
+  SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+  SSL_CERT_DIR: /etc/ssl/certs
+
+jobs:
+  test-permission:
+    if: github.head_ref == 'ci/replace-manifests-pat-with-pr-bot' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare Ubuntu CA trust
+        uses: route06/actions/prepare-ubuntu-ca@aa6b218e4bc5445f54d3649a04297af5e1ce7458
+      - name: Create Notify PR Bot token for manifests dispatch
+        id: manifests-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          app-id: ${{ secrets.NOTIFY_PR_BOT_APP_ID }}
+          private-key: ${{ secrets.NOTIFY_PR_BOT_PRIVATE_KEY }}
+          owner: cds-snc
+          repositories: notification-manifests
+          permission-actions: write
+      - name: Read target staging workflow
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          github-token: ${{ steps.manifests-token.outputs.token }}
+          script: |
+            const { data } = await github.rest.actions.getWorkflow({
+              owner: 'cds-snc',
+              repo: 'notification-manifests',
+              workflow_id: 'helmfile_staging_apply.yaml'
+            });
+            if (data.state !== 'active') {
+              throw new Error(`Target workflow is not active: ${data.state}`);
+            }
+            console.log('Target workflow is active and accessible.');
