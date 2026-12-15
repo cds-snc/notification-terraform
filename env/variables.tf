@@ -987,12 +987,6 @@ variable "ipv4_maxmind_license_key" {
   default   = "prodonly"
 }
 
-variable "github_manifests_workflow_token" {
-  type      = string
-  sensitive = true
-  default   = "prodonly"
-}
-
 variable "docker_hub_username" {
   type      = string
   sensitive = true
