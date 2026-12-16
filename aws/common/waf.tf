@@ -27,6 +27,10 @@ resource "aws_wafv2_regex_pattern_set" "re_api" {
     regex_string = "/notifications.*|/organisation.*|/organisations.*|/platform-stats.*|/provider-details.*|/service.*|/static.*|/user.*|/otlp-proxy/.*|/v2.*|/cache-clear|/support/find-ids|/newsletter.*"
   }
 
+  regular_expression {
+    regex_string = "/international-sms-rates.*"
+  }
+
   tags = {
     CostCenter = "notification-canada-ca-${var.env}"
   }
