@@ -995,10 +995,20 @@ jobs:
     steps:
       - name: Prepare Ubuntu CA trust
         uses: route06/actions/prepare-ubuntu-ca@aa6b218e4bc5445f54d3649a04297af5e1ce7458 # temporary CA mitigation
+      - name: Create Notify PR Bot token for manifests dispatch
+        id: manifests-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.NOTIFY_PR_BOT_APP_ID }}
+          private-key: ${{ secrets.NOTIFY_PR_BOT_PRIVATE_KEY }}
+          owner: cds-snc
+          repositories: notification-manifests
+          permission-actions: write
+
       - name: Trigger manifests helmfile staging apply
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
-          github-token: ${{ secrets.MANIFESTS_WORKFLOW_TOKEN }}
+          github-token: ${{ steps.manifests-token.outputs.token }}
           script: |
             const result = await github.rest.actions.createWorkflowDispatch({
               owner: 'cds-snc',
