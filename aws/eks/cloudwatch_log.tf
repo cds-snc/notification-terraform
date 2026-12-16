@@ -71,6 +71,20 @@ resource "aws_cloudwatch_log_metric_filter" "celery-error-unknown" {
   }
 }
 
+resource "aws_cloudwatch_log_metric_filter" "pinpoint-us-toll-free-number-not-found" {
+  provider       = aws.core_services
+  count          = var.cloudwatch_enabled ? 1 : 0
+  name           = "pinpoint-us-toll-free-number-not-found"
+  pattern        = "{ ($.log = \"*ResourceNotFoundException*\") && ($.log = \"*SendTextMessage*\") && ($.log = \"*ResourceType=\\\"phone-number\\\"*\") }"
+  log_group_name = aws_cloudwatch_log_group.notification-canada-ca-eks-application-logs[0].name
+
+  metric_transformation {
+    name      = "pinpoint-us-toll-free-number-not-found"
+    namespace = "LogMetrics"
+    value     = "1"
+  }
+}
+
 resource "aws_cloudwatch_log_metric_filter" "celery-error-duplicate-record" {
   provider = aws.core_services
   # This monitors for database duplicate record errors in Celery.

@@ -158,6 +158,23 @@ resource "aws_cloudwatch_metric_alarm" "logs-celery-error-unknown-critical" {
   ok_actions          = [var.sns_alert_ok_arn]
 }
 
+resource "aws_cloudwatch_metric_alarm" "logs-pinpoint-us-toll-free-number-not-found-critical" {
+  provider            = aws.core_services
+  count               = var.cloudwatch_enabled ? 1 : 0
+  alarm_name          = "logs-pinpoint-us-toll-free-number-not-found-critical"
+  alarm_description   = "Pinpoint SendTextMessage could not find the configured US toll-free phone number (Check AWS_US_TOLL_FREE_NUMBER)"
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  evaluation_periods  = "1"
+  metric_name         = aws_cloudwatch_log_metric_filter.pinpoint-us-toll-free-number-not-found[0].metric_transformation[0].name
+  namespace           = aws_cloudwatch_log_metric_filter.pinpoint-us-toll-free-number-not-found[0].metric_transformation[0].namespace
+  period              = 60
+  statistic           = "Sum"
+  threshold           = 1
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [var.sns_alert_critical_arn]
+  ok_actions          = [var.sns_alert_ok_arn]
+}
+
 # DUPLICATE_RECORD
 resource "aws_cloudwatch_metric_alarm" "logs-celery-error-duplicate-record-warning" {
   provider            = aws.core_services
