@@ -54,14 +54,6 @@ resource "github_actions_secret" "admin_slack_webhook" {
   destroy_on_drift = false
 }
 
-resource "github_actions_secret" "admin_github_manifests_workflow_token" {
-  count            = var.env == "staging" ? 1 : 0
-  repository       = data.github_repository.notification_admin.name
-  secret_name      = "MANIFESTS_WORKFLOW_TOKEN"
-  plaintext_value  = var.github_manifests_workflow_token
-  destroy_on_drift = false
-}
-
 resource "github_actions_secret" "admin_account_id" {
   repository       = data.github_repository.notification_admin.name
   secret_name      = "${upper(var.env)}_AWS_ACCOUNT_ID"
