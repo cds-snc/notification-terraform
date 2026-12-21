@@ -6,6 +6,10 @@ data "github_repository" "notification_manifests" {
   name = "notification-manifests"
 }
 
+data "github_repository" "notification_pr_bot" {
+  name = "notification-pr-bot"
+}
+
 data "github_repository" "notification_admin" {
   name = "notification-admin"
 }
